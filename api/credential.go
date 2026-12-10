@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/go-jose/go-jose/v3"
 	"github.com/tidwall/gjson"
 
 	"github.com/ory/x/httprouterx"
@@ -70,16 +69,7 @@ func (h *CredentialsHandler) wellKnown(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	keys := make([]jose.JSONWebKey, 0)
-	for _, set := range sets {
-		for _, key := range set.Keys {
-			if p := key.Public(); p.Key != nil {
-				keys = append(keys, p)
-			}
-		}
-	}
-
-	h.r.Writer().Write(w, r, &jose.JSONWebKeySet{Keys: keys})
+	h.r.Writer().Write(w, r, credentials.PublicKeySet(sets))
 }
 
 func (h *CredentialsHandler) jwksURLs() ([]url.URL, error) {

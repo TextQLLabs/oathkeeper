@@ -5,7 +5,6 @@ package credentials
 
 import (
 	"context"
-	"encoding/json"
 	stderrs "errors"
 	"fmt"
 	"io"
@@ -292,8 +291,8 @@ func (s *FetcherDefault) resolve(ctx context.Context, location url.URL) error {
 		)
 	}
 
-	var set jose.JSONWebKeySet
-	if err := json.NewDecoder(reader).Decode(&set); err != nil {
+	set, err := decodeKeySet(reader)
+	if err != nil {
 		return errors.WithStack(herodot.ErrInternalServerError().
 			WithReasonf(
 				`Unable to decode JSON Web Keys from location "%s" because "%s".`,

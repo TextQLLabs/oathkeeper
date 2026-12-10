@@ -6,6 +6,7 @@ package credentials
 import (
 	"context"
 	"crypto/ecdsa"
+	"crypto/mldsa"
 	"crypto/rsa"
 	"net/url"
 	"reflect"
@@ -65,6 +66,11 @@ func (s *DefaultSigner) key(ctx context.Context, location *url.URL) (*jose.JSONW
 		case ed25519.PrivateKey:
 			pk = key
 		case ed25519.PublicKey:
+			kid = key.KeyID
+
+		case *mldsa.PrivateKey:
+			pk = key
+		case *mldsa.PublicKey:
 			kid = key.KeyID
 
 		case *ecdsa.PrivateKey:

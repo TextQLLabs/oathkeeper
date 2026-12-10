@@ -6,6 +6,7 @@ package credentials
 import (
 	"context"
 	"crypto/ecdsa"
+	"crypto/ed25519"
 	"crypto/rsa"
 	"fmt"
 	"slices"
@@ -54,6 +55,13 @@ func (v *VerifierDefault) Verify(
 			return nil, err
 		}
 
+		if pub, ok := mldsaPublicKey(key.Key); ok {
+			if _, ok := token.Method.(SigningMethodMLDSA65); ok {
+				return pub, nil
+			}
+			return nil, errors.WithStack(herodot.ErrBadRequest().WithReasonf(`The signing key algorithm does not match the algorithm from the token header.`))
+		}
+
 		// Mutate to public key
 		if _, ok := key.Key.([]byte); !ok && !key.IsPublic() {
 			k := key.Public()
@@ -69,6 +77,11 @@ func (v *VerifierDefault) Verify(
 			if k, ok := key.Key.(*ecdsa.PublicKey); ok {
 				return k, nil
 			}
+		case *jwt.SigningMethodEd25519:
+			if k, ok := key.Key.(ed25519.PublicKey); ok {
+				return k, nil
+			}
+		case SigningMethodMLDSA65:
 		case *jwt.SigningMethodRSAPSS:
 			if k, ok := key.Key.(*rsa.PublicKey); ok {
 				return k, nil
