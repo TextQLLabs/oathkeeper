@@ -23,7 +23,11 @@ RUN GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -mod=readonly -o /usr/bin/oat
 
 #########################
 
+RUN sed -i -E '/^mozilla\/(emSign|eMudhra)/I s/^/!/' /etc/ca-certificates.conf \
+    && update-ca-certificates --fresh
+
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931 AS runner
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 
 COPY --from=builder --chown=nonroot:nonroot /usr/bin/oathkeeper /usr/bin/oathkeeper
 
